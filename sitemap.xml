@@ -33,6 +33,12 @@
        <priority>0.8000</priority>
   </url>
   <url>
+       <loc>https://hobbuy-blog.github.io/hobbuying/blog-update/index.html</loc>
+       <lastmod>2026-11-27T01:53:03+00:00</lastmod>
+       <changefreq>daily</changefreq>
+       <priority>0.8000</priority>
+  </url>
+  <url>
        <loc>https://hobbuy-blog.github.io/hobbuying/geiger-research/dho924s.html</loc>
        <lastmod>2026-11-27T01:53:03+00:00</lastmod>
        <changefreq>daily</changefreq>
