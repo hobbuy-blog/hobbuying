@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>全記事一覧・検索 | Hobbuy Blog</title>
+  <meta name="description" content="Hobbuy Blog（ホバーイ・ブログ）の全記事アーカイブおよび全文検索ページです。年別エクスプローラー表示やタイトル・タグ・本文検索に対応しています。">
+  <meta name="keywords" content="Hobbuy Blog, 記事一覧, アーカイブ, 検索">
+  <meta name="author" content="Hobbuy-Blog, bockring">
+
+  <!-- ファビコン & ホーム画面アイコン -->
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/img/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="../assets/img/icon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/img/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="../assets/img/apple-touch-icon-167.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="../assets/img/apple-touch-icon-152.png">
+  <link rel="apple-touch-icon" sizes="120x120" href="../assets/img/apple-touch-icon-120.png">
+
+  <!-- OGP設定 -->
+  <meta property="og:site_name" content="Hobbuy Blog | 趣味と購入のブログ">
+  <meta property="og:title" content="全記事一覧・検索 | Hobbuy Blog">
+  <meta property="og:description" content="Hobbuy Blogの全記事アーカイブおよび全文検索ページです。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hobbuy-blog.github.io/hobbuying/archive/index.html">
+  <meta property="og:image" content="https://hobbuy-blog.github.io/hobbuying/assets/img/ogp-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@bockringElec">
+
+  <!-- 共通CSS & 共通レイアウトJS -->
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script src="../assets/js/common.js" defer></script>
+</head>
+
+<body>
+  <main>
+    <div class="post-header">
+      <h1 class="post-title">全記事一覧・検索</h1>
+      <p>
+        キーワード検索やタグ絞り込みのほか、下のエクスプローラーから年・月ごとに全記事を閲覧できます。
+      </p>
+    </div>
+
+    <!-- 検索ボックス & タグ絞り込みエリア -->
+    <section class="archive-search-panel" aria-label="記事検索">
+      <div class="search-input-row">
+        <input
+          type="search"
+          id="archive-search-input"
+          placeholder="キーワードを入力（例: DHO924S, 関数電卓, Arduino 速度）"
+          aria-label="検索キーワード"
+        >
+        <button type="button" id="archive-clear-btn" hidden>クリア</button>
+      </div>
+
+      <details class="tag-filter-details">
+        <summary>タグから絞り込む <span id="selected-tag-label"></span></summary>
+        <div id="archive-tag-list" class="archive-tag-list"></div>
+      </details>
+    </section>
+
+    <!-- モードA：エクスプローラー風 ドリルダウン一覧（未検索時） -->
+    <section id="explorer-view" aria-label="年別記事エクスプローラー">
+      <div class="explorer-box" id="explorer-box">
+        <p class="explorer-loading">記事データを読み込み中...</p>
+      </div>
+    </section>
+
+    <!-- モードB：MediaWiki風 2段階検索結果（検索・タグ選択時） -->
+    <section id="search-results-view" hidden aria-label="検索結果">
+      <p id="search-summary" class="search-summary"></p>
+
+      <div class="search-group">
+        <h2>ページ名・タグに一致 <span id="primary-count" class="count-badge">0</span></h2>
+        <div id="primary-results" class="search-result-list"></div>
+      </div>
+
+      <div class="search-group">
+        <h2>本文に一致 <span id="body-count" class="count-badge">0</span></h2>
+        <div id="body-results" class="search-result-list"></div>
+      </div>
+    </section>
+
+    <div class="post-back">
+      <a href="../index.html">← メインページに戻る</a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      let allArticles = [];
+      let selectedYear = null; // null = 年一覧（ルート）, 数値 = 選択中の年
+      let selectedTag = "";
+
+      const searchInput = document.getElementById("archive-search-input");
+      const clearBtn = document.getElementById("archive-clear-btn");
+      const tagListEl = document.getElementById("archive-tag-list");
+      const selectedTagLabel = document.getElementById("selected-tag-label");
+
+      const explorerView = document.getElementById("explorer-view");
+      const explorerBox = document.getElementById("explorer-box");
+
+      const searchResultsView = document.getElementById("search-results-view");
+      const searchSummary = document.getElementById("search-summary");
+      const primaryCountEl = document.getElementById("primary-count");
+      const primaryResultsEl = document.getElementById("primary-results");
+      const bodyCountEl = document.getElementById("body-count");
+      const bodyResultsEl = document.getElementById("body-results");
+
+      // HTMLエスケープ
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // 検索語ハイライト
+      function highlightText(text, terms) {
+        let escaped = escapeHtml(text);
+        if (!terms.length) return escaped;
+        const pattern = terms
+          .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+          .join("|");
+        const regex = new RegExp(`(${pattern})`, "gi");
+        return escaped.replace(regex, "<mark>$1</mark>");
+      }
+
+      // 本文から最初の一致箇所の前後スニペットを生成
+      function buildSnippet(body, terms) {
+        if (!body) return "";
+        const lowerBody = body.toLowerCase();
+        let firstIdx = -1;
+        for (const term of terms) {
+          const idx = lowerBody.indexOf(term.toLowerCase());
+          if (idx !== -1 && (firstIdx === -1 || idx < firstIdx)) {
+            firstIdx = idx;
+          }
+        }
+        if (firstIdx === -1) {
+          return highlightText(body.slice(0, 110) + (body.length > 110 ? "…" : ""), terms);
+        }
+        const start = Math.max(0, firstIdx - 35);
+        const end = Math.min(body.length, firstIdx + 85);
+        const prefix = start > 0 ? "…" : "";
+        const suffix = end < body.length ? "…" : "";
+        return prefix + highlightText(body.slice(start, end), terms) + suffix;
+      }
+
+      // タグ一覧（出現頻度順）の描画
+      function renderTags() {
+        const counts = new Map();
+        for (const art of allArticles) {
+          for (const tag of art.tags || []) {
+            counts.set(tag, (counts.get(tag) || 0) + 1);
+          }
+        }
+        const sortedTags = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+        tagListEl.innerHTML = sortedTags
+          .map(([tag, count]) => {
+            const active = tag === selectedTag ? " is-active" : "";
+            return `<button type="button" class="tag-chip${active}" data-tag="${escapeHtml(tag)}">#${escapeHtml(tag)} (${count})</button>`;
+          })
+          .join("");
+
+        selectedTagLabel.textContent = selectedTag ? `（選択中: #${selectedTag}）` : "";
+
+        tagListEl.querySelectorAll(".tag-chip").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const clicked = btn.dataset.tag;
+            selectedTag = selectedTag === clicked ? "" : clicked;
+            renderTags();
+            updateView();
+          });
+        });
+      }
+
+      // モードA：エクスプローラー描画（ルート年一覧 ⇔ ←戻る＋月別一覧）
+      function renderExplorer() {
+        if (selectedYear === null) {
+          // 年ごとの件数を集計（新しい年順）
+          const yearCounts = new Map();
+          for (const art of allArticles) {
+            yearCounts.set(art.year, (yearCounts.get(art.year) || 0) + 1);
+          }
+          const years = [...yearCounts.keys()].sort((a, b) => b - a);
+
+          if (!years.length) {
+            explorerBox.innerHTML = `<p class="explorer-empty">公開記事データがありません。</p>`;
+            return;
+          }
+
+          explorerBox.innerHTML = `
+            <div class="explorer-list">
+              ${years
+                .map(
+                  (y) => `
+                <button type="button" class="explorer-folder-row" data-year="${y}">
+                  <span class="explorer-folder-name">📁 ${y}年</span>
+                  <span class="explorer-folder-meta">${yearCounts.get(y)}件 ›</span>
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+          `;
+
+          explorerBox.querySelectorAll(".explorer-folder-row").forEach((row) => {
+            row.addEventListener("click", () => {
+              selectedYear = Number(row.dataset.year);
+              history.replaceState(null, "", `#${selectedYear}`);
+              renderExplorer();
+            });
+          });
+        } else {
+          // 選択した年の記事を月ごとにグループ化（新しい月・新しい日順）
+          const yearArticles = allArticles.filter((a) => a.year === selectedYear);
+          const monthMap = new Map();
+          for (const art of yearArticles) {
+            if (!monthMap.has(art.month)) monthMap.set(art.month, []);
+            monthMap.get(art.month).push(art);
+          }
+          const months = [...monthMap.keys()].sort((a, b) => b - a);
+
+          const monthsHtml = months
+            .map((m) => {
+              const items = monthMap.get(m);
+              return `
+                <div class="explorer-month-group">
+                  <div class="explorer-month-heading">${m}月</div>
+                  <ul class="explorer-article-list">
+                    ${items
+                      .map(
+                        (art) => `
+                      <li>
+                        <a href="${escapeHtml(art.url)}">${escapeHtml(art.title)}</a>
+                        <span class="explorer-date-sub">(${art.month}/${art.day})</span>
+                      </li>
+                    `
+                      )
+                      .join("")}
+                  </ul>
+                </div>
+              `;
+            })
+            .join("");
+
+          explorerBox.innerHTML = `
+            <div class="explorer-toolbar">
+              <button type="button" id="explorer-back-btn" class="explorer-back-btn">← 戻る</button>
+              <span class="explorer-current-path">${selectedYear}年（${yearArticles.length}件）</span>
+            </div>
+            <div class="explorer-content">
+              ${monthsHtml || `<p class="explorer-empty">この年の記事はありません。</p>`}
+            </div>
+          `;
+
+          document.getElementById("explorer-back-btn").addEventListener("click", () => {
+            selectedYear = null;
+            history.replaceState(null, "", window.location.pathname);
+            renderExplorer();
+          });
+        }
+      }
+
+      // モードB：MediaWiki風 2段階検索結果描画
+      function renderSearchResults(rawQuery) {
+        const terms = rawQuery
+          .trim()
+          .split(/[\s\u3000]+/)
+          .filter(Boolean);
+        const lowerTerms = terms.map((t) => t.toLowerCase());
+
+        const primaryMatches = [];
+        const bodyMatches = [];
+
+        for (const art of allArticles) {
+          // タグ選択がある場合はまずそのタグを含む記事に限定
+          if (selectedTag && !(art.tags || []).includes(selectedTag)) {
+            continue;
+          }
+
+          if (!lowerTerms.length) {
+            // キーワードなし・タグ選択のみの場合はすべて「ページ名・タグに一致」へ
+            primaryMatches.push(art);
+            continue;
+          }
+
+          const titleAndTags = `${art.title} ${(art.tags || []).join(" ")}`.toLowerCase();
+          const fullText = `${titleAndTags} ${art.description || ""} ${art.body || ""}`.toLowerCase();
+
+          // 全キーワードが記事全体のどこかに含まれているか（AND検索）
+          const allInFull = lowerTerms.every((t) => fullText.includes(t));
+          if (!allInFull) continue;
+
+          // 全キーワードが「タイトルまたはタグ」だけで完結しているか
+          const allInPrimary = lowerTerms.every((t) => titleAndTags.includes(t));
+          if (allInPrimary) {
+            primaryMatches.push(art);
+          } else {
+            bodyMatches.push(art);
+          }
+        }
+
+        const total = primaryMatches.length + bodyMatches.length;
+        const condParts = [];
+        if (rawQuery.trim()) condParts.push(`キーワード「${rawQuery.trim()}」`);
+        if (selectedTag) condParts.push(`タグ「#${selectedTag}」`);
+        searchSummary.textContent = `${condParts.join(" / ")} の検索結果：計 ${total} 件`;
+
+        primaryCountEl.textContent = primaryMatches.length;
+        bodyCountEl.textContent = bodyMatches.length;
+
+        primaryResultsEl.innerHTML = primaryMatches.length
+          ? primaryMatches
+              .map((art) => {
+                const tagsHtml = (art.tags || [])
+                  .map((t) => `<span class="result-tag">#${highlightText(t, terms)}</span>`)
+                  .join(" ");
+                return `
+                  <article class="search-result-item">
+                    <div class="result-title">
+                      <a href="${escapeHtml(art.url)}">${highlightText(art.title, terms)}</a>
+                    </div>
+                    <div class="result-meta">${escapeHtml(art.date)} ${tagsHtml}</div>
+                    ${art.description ? `<p class="result-desc">${escapeHtml(art.description)}</p>` : ""}
+                  </article>
+                `;
+              })
+              .join("")
+          : `<p class="search-no-match">ページ名やタグに一致する記事はありませんでした。</p>`;
+
+        bodyResultsEl.innerHTML = bodyMatches.length
+          ? bodyMatches
+              .map(
+                (art) => `
+                  <article class="search-result-item">
+                    <div class="result-title">
+                      <a href="${escapeHtml(art.url)}">${escapeHtml(art.title)}</a>
+                    </div>
+                    <div class="result-meta">${escapeHtml(art.date)}</div>
+                    <p class="result-snippet">${buildSnippet(art.body, terms)}</p>
+                  </article>
+                `
+              )
+              .join("")
+          : `<p class="search-no-match">本文のみに一致する記事はありませんでした。</p>`;
+      }
+
+      // 画面状態切り替え
+      function updateView() {
+        const rawQuery = searchInput.value;
+        const isSearching = Boolean(rawQuery.trim() || selectedTag);
+
+        clearBtn.hidden = !isSearching;
+        explorerView.hidden = isSearching;
+        searchResultsView.hidden = !isSearching;
+
+        if (isSearching) {
+          renderSearchResults(rawQuery);
+        } else {
+          renderExplorer();
+        }
+      }
+
+      // イベント登録
+      searchInput.addEventListener("input", updateView);
+      clearBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        selectedTag = "";
+        renderTags();
+        updateView();
+      });
+
+      // 初期化：JSON読み込み
+      fetch("../assets/data/articles.json")
+        .then((res) => {
+          if (!res.ok) throw new Error("articles.json の読み込みに失敗しました");
+          return res.json();
+        })
+        .then((data) => {
+          allArticles = Array.isArray(data) ? data : [];
+
+          // URLハッシュ（例: #2025）があれば該当年のフォルダを開いた状態で開始
+          const hashYear = Number(window.location.hash.replace("#", ""));
+          if (hashYear && allArticles.some((a) => a.year === hashYear)) {
+            selectedYear = hashYear;
+          }
+
+          renderTags();
+          updateView();
+        })
+        .catch((err) => {
+          explorerBox.innerHTML = `<p class="explorer-empty">記事データの読み込みに失敗しました（${escapeHtml(err.message)}）。</p>`;
+        });
+    })();
+  </script>
+</body>
+</html>
