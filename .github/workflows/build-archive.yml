@@ -9,6 +9,7 @@ on:
       - "sitemap.xml"
       - "**/*.html"
       - "scripts/build_articles_index.py"
+      - ".github/workflows/build-archive.yml"
   workflow_dispatch:
 
 permissions:
