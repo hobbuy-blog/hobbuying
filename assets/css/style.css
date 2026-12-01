@@ -578,3 +578,279 @@ details.archive-details summary {
   padding-top: 1.2rem;
   border-top: 1px dashed var(--border-color);
 }
+
+/* =========================================
+10. 全記事アーカイブ・検索ページ（archive/index.html）
+   ========================================= */
+.archive-search-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.search-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.search-input-row input[type="search"] {
+  flex: 1;
+  padding: 0.65em 0.9em;
+  font-size: 1rem;
+  font-family: inherit;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: var(--text-main);
+}
+
+.search-input-row input[type="search"]:focus {
+  outline: 2px solid var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+.search-input-row button {
+  padding: 0.6em 1em;
+  font-size: 0.9rem;
+  font-family: inherit;
+  background-color: #eeeeee;
+  color: var(--text-main);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.search-input-row button:hover {
+  background-color: #e0e0e0;
+}
+
+.tag-filter-details {
+  margin-top: 0.8rem;
+  font-size: 0.92rem;
+}
+
+.tag-filter-details summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  font-weight: bold;
+  user-select: none;
+}
+
+.archive-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 0.7rem;
+}
+
+.tag-chip {
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  font-family: inherit;
+  background-color: #f0f2f5;
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tag-chip:hover {
+  background-color: #e2e6ec;
+}
+
+.tag-chip.is-active {
+  background-color: var(--accent-color);
+  color: var(--text-inverse);
+  border-color: var(--accent-color);
+}
+
+/* エクスプローラー枠（図解準拠のドリルダウンUI） */
+.explorer-box {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.explorer-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.explorer-folder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px 18px;
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: bold;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.explorer-folder-row:last-child {
+  border-bottom: none;
+}
+
+.explorer-folder-row:hover {
+  background-color: #f0f4f8;
+}
+
+.explorer-folder-meta {
+  font-size: 0.9rem;
+  font-weight: normal;
+  color: var(--text-muted);
+}
+
+/* フォルダ内ビューの「← 戻る」ヘッダーバー */
+.explorer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background-color: #f0f2f5;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.explorer-back-btn {
+  padding: 5px 12px;
+  font-size: 0.95rem;
+  font-weight: bold;
+  font-family: inherit;
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.explorer-back-btn:hover {
+  background-color: #e4e7eb;
+}
+
+.explorer-current-path {
+  font-weight: bold;
+  font-size: 0.95rem;
+  color: var(--text-main);
+}
+
+.explorer-content {
+  padding: 14px 18px;
+}
+
+.explorer-month-group {
+  margin-bottom: 1.2rem;
+}
+
+.explorer-month-group:last-child {
+  margin-bottom: 0;
+}
+
+.explorer-month-heading {
+  font-weight: bold;
+  font-size: 1.05rem;
+  color: var(--text-main);
+  margin-bottom: 0.35rem;
+}
+
+.explorer-article-list {
+  margin: 0;
+  padding-left: 1.5em;
+}
+
+.explorer-article-list li {
+  margin-bottom: 0.35em;
+}
+
+.explorer-date-sub {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+.explorer-loading,
+.explorer-empty {
+  padding: 1.5rem;
+  margin: 0;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* MediaWiki風 2段階検索結果 */
+.search-summary {
+  font-weight: bold;
+  margin-bottom: 1rem;
+}
+
+.search-group {
+  margin-bottom: 2rem;
+}
+
+.count-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  font-size: 0.85rem;
+  background-color: #eaecef;
+  color: var(--text-main);
+  border-radius: 999px;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+.search-result-item {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.result-title {
+  font-weight: bold;
+  font-size: 1.02rem;
+}
+
+.result-meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+.result-tag {
+  display: inline-block;
+  background-color: #f0f2f5;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-left: 4px;
+}
+
+.result-desc,
+.result-snippet {
+  margin: 0.45rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.search-result-item mark {
+  background-color: #fff3a8;
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.search-no-match {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
