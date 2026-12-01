@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-hobbuying/sitemap.xml に掲載されている公開記事HTMLを解析し、
-検索・アーカイブ用の hobbuying/assets/data/articles.json を生成するスクリプト。
+sitemap.xml に掲載されている公開記事HTMLを解析し、
+検索・アーカイブ用の assets/data/articles.json を生成するスクリプト。
 """
 
 import json
@@ -13,9 +13,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-HOBBUYING_DIR = ROOT_DIR / "hobbuying"
-SITEMAP_PATH = HOBBUYING_DIR / "sitemap.xml"
-OUTPUT_JSON_PATH = HOBBUYING_DIR / "assets" / "data" / "articles.json"
+SITEMAP_PATH = ROOT_DIR / "sitemap.xml"
+OUTPUT_JSON_PATH = ROOT_DIR / "assets" / "data" / "articles.json"
 
 # 記事一覧・検索対象から除外するパス（トップページやアーカイブ自身など）
 EXCLUDE_PATHS = {
@@ -98,7 +97,6 @@ def parse_date_from_h1_or_lastmod(h1_text: str, lastmod: str):
 
 
 def clean_title(raw_title: str, raw_h1: str) -> str:
-    # h1に日付が付いている場合は除去してタイトルとして使う
     h1_clean = re.sub(r"\s*[-–—]\s*20\d{2}[./-]\d{1,2}[./-]\d{1,2}\s*$", "", raw_h1).strip()
     if h1_clean:
         return h1_clean
@@ -134,7 +132,7 @@ def main():
         if rel_path in EXCLUDE_PATHS or not rel_path.endswith(".html"):
             continue
 
-        html_file = HOBBUYING_DIR / rel_path
+        html_file = ROOT_DIR / rel_path
         if not html_file.exists():
             print(f"[SKIP] ファイルが存在しません: {html_file}")
             continue
@@ -148,7 +146,6 @@ def main():
         title = clean_title(raw_title, raw_h1)
         date_str, year, month, day = parse_date_from_h1_or_lastmod(raw_h1, lastmod)
 
-        # 本文テキストを整形（連続空白を1つに圧縮、戻るリンク文言などを軽微に除去）
         body_raw = unescape("".join(parser.body_parts))
         body_clean = re.sub(r"\s+", " ", body_raw).strip()
         body_clean = re.sub(r"←\s*メインページに戻る\s*$", "", body_clean).strip()
@@ -167,7 +164,6 @@ def main():
             }
         )
 
-    # 新しい日付順にソート
     articles.sort(key=lambda x: x["date"], reverse=True)
 
     OUTPUT_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
