@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://hobbuy-blog.github.io/hobbuying/index.html</loc>
-    <lastmod>2026-11-27T01:53:03+00:00</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0000</priority>
   </url>
@@ -10,19 +10,19 @@
     <loc>https://hobbuy-blog.github.io/hobbuying/publish/privacy.html</loc>
     <lastmod>2025-09-10</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.8000</priority>
+    <priority>0.9000</priority>
   </url>
   <url>
     <loc>https://hobbuy-blog.github.io/hobbuying/publish/publish.html</loc>
     <lastmod>2025-06-10</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.8000</priority>
+    <priority>0.9000</priority>
   </url>
   <url>
     <loc>https://hobbuy-blog.github.io/hobbuying/introduction/index.html</loc>
     <lastmod>2025-06-11</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.8000</priority>
+    <priority>0.9000</priority>
   </url>
   <url>
     <loc>https://hobbuy-blog.github.io/hobbuying/geiger-research/index.html</loc>
@@ -232,7 +232,7 @@
     <loc>https://hobbuy-blog.github.io/hobbuying/e-dictionary/index.html</loc>
     <lastmod>2025-09-12</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.9500</priority>
+    <priority>0.8000</priority>
   </url>
   <url>
     <loc>https://hobbuy-blog.github.io/hobbuying/svt1112aj/svt1112aj_2.html</loc>
@@ -250,24 +250,24 @@
     <loc>https://hobbuy-blog.github.io/hobbuying/2c53t/2c53t-about.html</loc>
     <lastmod>2025-10-27</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.6400</priority>
+    <priority>0.8000</priority>
   </url>
   <url>
     <loc>https://hobbuy-blog.github.io/hobbuying/2c53t/2c53t-oscillo.html</loc>
     <lastmod>2025-10-27</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.6400</priority>
+    <priority>0.8000</priority>
   </url>
   <url>
     <loc>https://hobbuy-blog.github.io/hobbuying/2c53t/2c53t-dmm.html</loc>
     <lastmod>2025-10-27</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.6400</priority>
+    <priority>0.8000</priority>
   </url>
   <url>
     <loc>https://hobbuy-blog.github.io/hobbuying/2c53t/2c53t-fg.html</loc>
     <lastmod>2025-10-27</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.6400</priority>
+    <priority>0.8000</priority>
   </url>
 </urlset>
