@@ -74,6 +74,8 @@
       border: 1px solid var(--border-color, rgba(127, 127, 127, 0.35));
       border-radius: 6px;
       box-sizing: border-box;
+      -webkit-user-select: text;
+      user-select: text;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
@@ -388,8 +390,6 @@
             type="text"
             id="contact-name"
             name="entry.1422848449"
-            inputmode="text"
-            lang="ja"
             required
             autocomplete="name"
             placeholder="例：山田 太郎 / ハンドルネーム"
@@ -423,9 +423,6 @@
             id="contact-body"
             name="entry.856908103"
             rows="6"
-            inputmode="text"
-            lang="ja"
-            autocapitalize="sentences"
             required
             placeholder="お問い合わせ内容をご記入ください（入力内容はブラウザに自動保存されます）．"
           ></textarea>
