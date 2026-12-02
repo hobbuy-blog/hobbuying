@@ -404,10 +404,6 @@
             type="email"
             id="contact-email"
             name="entry.1133986398"
-            inputmode="email"
-            autocapitalize="off"
-            autocorrect="off"
-            spellcheck="false"
             required
             autocomplete="email"
             placeholder="example@example.com"
@@ -428,8 +424,8 @@
           ></textarea>
         </div>
 
-        <!-- ボット除け（ハニーポット：人間には見えないダミー項目） -->
-        <div class="contact-hp" aria-hidden="true">
+        <!-- ボット除け（ハニーポット：iOSキーボード干渉防止のためdisplay:none） -->
+        <div class="contact-hp" aria-hidden="true" style="display: none;">
           <label for="contact-website">Website</label>
           <input type="text" id="contact-website" name="website_url" tabindex="-1" autocomplete="off">
         </div>
