@@ -1,6 +1,6 @@
 # Security Policy
 
-## Supported Versions
+## Update Log
 
 Use this section to tell people about which versions of your project are
 currently being supported with security updates.
@@ -9,7 +9,8 @@ currently being supported with security updates.
 | ------------: | :------------------ |
 | 2025.06/10~   | *Replaced*          |
 | 2025.06/13~   | *Replaced*          |
-| 2025.06/17~   | **Current Version** |
+| 2025.06/17~   | *Replaced*          |
+| 2026.12/01~   | **Current Version** |
 
 ## Reporting a Vulnerability
 
