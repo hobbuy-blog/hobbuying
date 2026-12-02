@@ -34,10 +34,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/data/articles.json
+          git add sitemap.xml assets/data/articles.json
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore: update articles search index [skip ci]"
+            git commit -m "chore: update sitemap and articles index [skip ci]"
             git push
           fi
