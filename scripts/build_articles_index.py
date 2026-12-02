@@ -2,7 +2,9 @@
 """
 1. 既存の sitemap.xml を維持しつつ、index.html に新たに追加された
    公開記事リンクだけを sitemap.xml に自動追記する。
-2. 更新された sitemap.xml をもとに、検索・アーカイブ用の
+2. サイトマップ内の各記事HTMLから「記事作成日（h1内の日付）」を読み取り、
+   <lastmod> を記事作成日（YYYY-MM-DD）に揃える。
+3. 更新された sitemap.xml をもとに、検索・アーカイブ用の
    assets/data/articles.json を生成する。
 """
 
@@ -105,17 +107,23 @@ class ArticleHTMLParser(HTMLParser):
             self.body_parts.append(data)
 
 
-def parse_date_from_h1_or_lastmod(h1_text: str, lastmod: str):
+def extract_article_date(h1_text: str):
+    """
+    h1内の '- 2025.11.25' や '2025/11/25' 形式から日付を抽出する。
+    見つからない場合は None を返す。
+    """
     m = re.search(r"(20\d{2})[./-](\d{1,2})[./-](\d{1,2})", h1_text)
     if m:
         y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
         return f"{y:04d}-{mo:02d}-{d:02d}", y, mo, d
+    return None
 
-    m2 = re.search(r"(20\d{2})-(\d{1,2})-(\d{1,2})", lastmod or "")
-    if m2:
-        y, mo, d = int(m2.group(1)), int(m2.group(2)), int(m2.group(3))
+
+def parse_fallback_date(lastmod: str):
+    m = re.search(r"(20\d{2})-(\d{1,2})-(\d{1,2})", lastmod or "")
+    if m:
+        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
         return f"{y:04d}-{mo:02d}-{d:02d}", y, mo, d
-
     return "1970-01-01", 1970, 1, 1
 
 
@@ -138,7 +146,6 @@ def xml_escape(s: str) -> str:
 
 
 def load_existing_sitemap():
-    """既存の sitemap.xml から {loc: {lastmod, changefreq, priority}} を順序付きで読み込む"""
     entries = {}
     if not SITEMAP_PATH.exists():
         return entries
@@ -159,14 +166,13 @@ def load_existing_sitemap():
 
         entries[loc] = {
             "lastmod": (lastmod_elem.text or "").strip() if lastmod_elem is not None else "",
-            "changefreq": (changefreq_elem.text or "").strip() if changefreq_elem is not None else "daily",
+            "changefreq": (changefreq_elem.text or "").strip() if changefreq_elem is not None else "monthly",
             "priority": (priority_elem.text or "").strip() if priority_elem is not None else "0.8000",
         }
     return entries
 
 
 def extract_index_links():
-    """index.html 内の公開リンクから相対パス（例: 'nw-a55/index.html'）のリストを取得"""
     if not INDEX_HTML_PATH.exists():
         return []
 
@@ -184,8 +190,7 @@ def extract_index_links():
         full_url = urljoin(base_with_slash, href)
         parsed = urlparse(full_url)
 
-        # 外部ドメイン・他ディレクトリは除外
-        if f"{parsed.scheme}://{parsed.netloc}{parsed.path}".startswith(base_with_slash) is False:
+        if not f"{parsed.scheme}://{parsed.netloc}{parsed.path}".startswith(base_with_slash):
             continue
 
         rel_path = parsed.path[len(urlparse(base_with_slash).path):]
@@ -227,36 +232,29 @@ def main():
     index_rel_paths = extract_index_links()
     today_iso = datetime.now(JST).strftime("%Y-%m-%d")
 
+    # 1. index.html に新たに追加されたURLを sitemap_entries に追加
     added_count = 0
     for rel_path in index_rel_paths:
         loc = f"{BASE_URL}/{rel_path}"
         if loc not in sitemap_entries:
             sitemap_entries[loc] = {
                 "lastmod": today_iso,
-                "changefreq": "daily",
+                "changefreq": "monthly",
                 "priority": "0.8000",
             }
             added_count += 1
             print(f"[ADD to sitemap] {loc}")
 
-    if added_count > 0:
-        save_sitemap(sitemap_entries)
-        print(f"[OK] sitemap.xml に {added_count} 件の新規URLを追記しました")
-    else:
-        print("[OK] sitemap.xml への新規追記はありませんでした")
-
-    # 更新済み sitemap_entries から articles.json を生成
+    # 2. 全エントリのHTMLを解析し、<lastmod> を記事作成日に揃えつつ articles.json 用データを構築
     articles = []
     base_with_slash = BASE_URL.rstrip("/") + "/"
 
     for loc, meta in sitemap_entries.items():
         if not loc.startswith(base_with_slash):
             continue
-        rel_path = loc[len(base_with_slash):]
-        if rel_path in ARCHIVE_EXCLUDE_PATHS or not rel_path.endswith(".html"):
-            continue
 
-        html_file = ROOT_DIR / rel_path
+        rel_path = loc[len(base_with_slash):]
+        html_file = ROOT_DIR / ("index.html" if rel_path == "" else rel_path)
         if not html_file.exists():
             print(f"[SKIP] ファイルが存在しません: {html_file}")
             continue
@@ -268,9 +266,17 @@ def main():
         raw_title = unescape("".join(parser.title_parts)).strip()
         raw_h1 = unescape("".join(parser.h1_parts)).strip()
         title = clean_title(raw_title, raw_h1)
-        date_str, year, month, day = parse_date_from_h1_or_lastmod(
-            raw_h1, meta.get("lastmod", "")
-        )
+
+        # 記事内の作成日（h1内の日付）が取れたら <lastmod> をそれに揃える
+        extracted = extract_article_date(raw_h1)
+        if extracted:
+            date_str, year, month, day = extracted
+            meta["lastmod"] = date_str
+        else:
+            date_str, year, month, day = parse_fallback_date(meta.get("lastmod", ""))
+
+        if rel_path in ARCHIVE_EXCLUDE_PATHS or not rel_path.endswith(".html"):
+            continue
 
         body_raw = unescape("".join(parser.body_parts))
         body_clean = re.sub(r"\s+", " ", body_raw).strip()
@@ -290,8 +296,12 @@ def main():
             }
         )
 
-    articles.sort(key=lambda x: x["date"], reverse=True)
+    # 3. 更新された sitemap.xml を保存
+    save_sitemap(sitemap_entries)
+    print(f"[OK] sitemap.xml を保存しました（新規追加: {added_count} 件 / 全 {len(sitemap_entries)} URL）")
 
+    # 4. articles.json を新しい日付順で保存
+    articles.sort(key=lambda x: x["date"], reverse=True)
     OUTPUT_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_JSON_PATH.write_text(
         json.dumps(articles, ensure_ascii=False, indent=2),
