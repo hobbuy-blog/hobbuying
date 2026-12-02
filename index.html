@@ -388,6 +388,8 @@
             type="text"
             id="contact-name"
             name="entry.1422848449"
+            inputmode="text"
+            lang="ja"
             required
             autocomplete="name"
             placeholder="例：山田 太郎 / ハンドルネーム"
@@ -402,6 +404,10 @@
             type="email"
             id="contact-email"
             name="entry.1133986398"
+            inputmode="email"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
             required
             autocomplete="email"
             placeholder="example@example.com"
@@ -417,6 +423,9 @@
             id="contact-body"
             name="entry.856908103"
             rows="6"
+            inputmode="text"
+            lang="ja"
+            autocapitalize="sentences"
             required
             placeholder="お問い合わせ内容をご記入ください（入力内容はブラウザに自動保存されます）．"
           ></textarea>
@@ -459,6 +468,9 @@
 
     if (!form) return;
 
+    let isComposing = false;
+    let saveTimer = null;
+
     function showStatus(type, message) {
       statusEl.className = "contact-status is-visible is-" + type;
       statusEl.textContent = message;
@@ -476,8 +488,8 @@
       } catch (e) {}
     }
 
-    // 2. 入力内容をブラウザストレージへ自動保存
-    function saveDraft() {
+    // 2. 入力内容をブラウザストレージへ自動保存（IME変換中は待機＋400msデバウンス）
+    function saveDraftImmediate() {
       try {
         const data = {
           name: nameInput.value,
@@ -488,15 +500,31 @@
       } catch (e) {}
     }
 
+    function scheduleSaveDraft() {
+      if (isComposing) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveDraftImmediate, 400);
+    }
+
     function clearDraft() {
+      clearTimeout(saveTimer);
       try {
         localStorage.removeItem(STORAGE_KEY);
       } catch (e) {}
     }
 
     restoreDraft();
+
     [nameInput, emailInput, bodyInput].forEach((el) => {
-      el.addEventListener("input", saveDraft);
+      el.addEventListener("compositionstart", () => {
+        isComposing = true;
+      });
+      el.addEventListener("compositionend", () => {
+        isComposing = false;
+        scheduleSaveDraft();
+      });
+      el.addEventListener("input", scheduleSaveDraft);
+      el.addEventListener("blur", saveDraftImmediate);
     });
 
     clearBtn.addEventListener("click", () => {
