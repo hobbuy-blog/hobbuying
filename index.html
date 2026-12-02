@@ -30,6 +30,169 @@
   <!-- 共通CSS & 共通レイアウトJS -->
   <link rel="stylesheet" href="./assets/css/style.css">
   <script src="./assets/js/common.js" defer></script>
+
+  <!-- お問い合わせフォーム専用スタイル -->
+  <style>
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin-top: 1.25rem;
+    }
+
+    .contact-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .contact-field label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .contact-badge-req {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      background: #d1242f;
+      color: #ffffff;
+    }
+
+    .contact-field input,
+    .contact-field textarea {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      font-size: 1rem;
+      font-family: inherit;
+      color: inherit;
+      background: var(--input-bg, rgba(127, 127, 127, 0.08));
+      border: 1px solid var(--border-color, rgba(127, 127, 127, 0.35));
+      border-radius: 6px;
+      box-sizing: border-box;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .contact-field textarea {
+      resize: vertical;
+      min-height: 140px;
+      line-height: 1.6;
+    }
+
+    .contact-field input:focus,
+    .contact-field textarea:focus {
+      outline: none;
+      border-color: var(--accent-color, #0969da);
+      box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.18);
+    }
+
+    .contact-hint {
+      font-size: 0.82rem;
+      opacity: 0.8;
+    }
+
+    .contact-hp {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+    .contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.25rem;
+    }
+
+    .contact-btn-submit {
+      flex: 1 1 200px;
+      padding: 0.75rem 1.25rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: var(--accent-color, #0969da);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .contact-btn-submit:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    .contact-btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .contact-btn-clear {
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+      color: inherit;
+      background: transparent;
+      border: 1px solid var(--border-color, rgba(127, 127, 127, 0.35));
+      border-radius: 6px;
+      cursor: pointer;
+      opacity: 0.85;
+    }
+
+    .contact-btn-clear:hover {
+      opacity: 1;
+      background: rgba(127, 127, 127, 0.1);
+    }
+
+    .contact-status {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .contact-status.is-visible {
+      display: block;
+    }
+
+    .contact-status.is-sending {
+      background: rgba(9, 105, 218, 0.12);
+      color: var(--accent-color, #0969da);
+    }
+
+    .contact-status.is-success {
+      background: rgba(26, 127, 55, 0.12);
+      color: #1a7f37;
+      border: 1px solid rgba(26, 127, 55, 0.3);
+    }
+
+    .contact-status.is-error {
+      background: rgba(209, 36, 47, 0.1);
+      color: #d1242f;
+      border: 1px solid rgba(209, 36, 47, 0.3);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .contact-status.is-success {
+        color: #3fb950;
+      }
+      .contact-status.is-error {
+        color: #f85149;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .contact-btn-submit,
+      .contact-btn-clear {
+        width: 100%;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -157,7 +320,7 @@
         上に同じく新しい順に上から並んでいます．<br>
         最新記事の投稿月から12ヶ月以上経過した記事は，<a href="./archive/">アーカイブ・記事検索ページ</a>からご覧ください．
       </p>
-      
+
       <h3>2026年12月</h3>
       <ul>
         <li><a href="./blog-update/index.html">ブログサイトを更新しました</a></li>
@@ -211,15 +374,202 @@
     <section class="home-section" id="contact">
       <h2>お問い合わせフォーム</h2>
       <p>
-        以下の項目を入力して[送信]を押してください．<br>
+        以下の項目を入力して[送信する]を押してください．<br>
         また返答が遅くなる場合がありますが，その点はご容赦ください．<br>
         ※入力いただいた個人情報はお問い合わせに対する返答やこちらで対応する際の個人の識別のみに用います．
       </p>
 
-      <div class="contact-form-wrapper">
-        <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSd9H8_ZJ1-D3o6Qmxtp8WHpCrJbioOvQQGkg6mTBfRErOGWVQ/viewform?embedded=true" width="100%" height="640" frameborder="0" marginheight="0" marginwidth="0" title="お問い合わせフォーム">読み込んでいます…</iframe>
-      </div>
+      <form id="hobbuy-contact-form" class="contact-form" novalidate>
+        <div class="contact-field">
+          <label for="contact-name">
+            お名前 <span class="contact-badge-req">必須</span>
+          </label>
+          <input
+            type="text"
+            id="contact-name"
+            name="entry.1422848449"
+            required
+            autocomplete="name"
+            placeholder="例：山田 太郎 / ハンドルネーム"
+          >
+        </div>
+
+        <div class="contact-field">
+          <label for="contact-email">
+            メールアドレス <span class="contact-badge-req">必須</span>
+          </label>
+          <input
+            type="email"
+            id="contact-email"
+            name="entry.1133986398"
+            required
+            autocomplete="email"
+            placeholder="example@example.com"
+          >
+          <small class="contact-hint">送信後，入力されたアドレス宛に自動確認メールをお送りします．</small>
+        </div>
+
+        <div class="contact-field">
+          <label for="contact-body">
+            要件（詳細） <span class="contact-badge-req">必須</span>
+          </label>
+          <textarea
+            id="contact-body"
+            name="entry.856908103"
+            rows="6"
+            required
+            placeholder="お問い合わせ内容をご記入ください（入力内容はブラウザに自動保存されます）．"
+          ></textarea>
+        </div>
+
+        <!-- ボット除け（ハニーポット：人間には見えないダミー項目） -->
+        <div class="contact-hp" aria-hidden="true">
+          <label for="contact-website">Website</label>
+          <input type="text" id="contact-website" name="website_url" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="contact-actions">
+          <button type="submit" id="contact-submit" class="contact-btn-submit">
+            送信する
+          </button>
+          <button type="button" id="contact-clear" class="contact-btn-clear">
+            入力内容をクリア
+          </button>
+        </div>
+
+        <div id="contact-status" class="contact-status" role="status" aria-live="polite"></div>
+      </form>
     </section>
   </main>
+
+  <script>
+  (function () {
+    const GOOGLE_FORM_ACTION =
+      "https://docs.google.com/forms/d/e/1FAIpQLSeMlCKxESRYXVLbHwi7ipoaBRIDia0rUbW-0W4uxrPxc6aQkg/formResponse";
+    const STORAGE_KEY = "hobbuy_contact_draft_v1";
+
+    const form = document.getElementById("hobbuy-contact-form");
+    const nameInput = document.getElementById("contact-name");
+    const emailInput = document.getElementById("contact-email");
+    const bodyInput = document.getElementById("contact-body");
+    const hpInput = document.getElementById("contact-website");
+    const submitBtn = document.getElementById("contact-submit");
+    const clearBtn = document.getElementById("contact-clear");
+    const statusEl = document.getElementById("contact-status");
+
+    if (!form) return;
+
+    function showStatus(type, message) {
+      statusEl.className = "contact-status is-visible is-" + type;
+      statusEl.textContent = message;
+    }
+
+    // 1. ブラウザストレージから下書きを自動復元
+    function restoreDraft() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return;
+        const data = JSON.parse(saved);
+        if (data.name) nameInput.value = data.name;
+        if (data.email) emailInput.value = data.email;
+        if (data.body) bodyInput.value = data.body;
+      } catch (e) {}
+    }
+
+    // 2. 入力内容をブラウザストレージへ自動保存
+    function saveDraft() {
+      try {
+        const data = {
+          name: nameInput.value,
+          email: emailInput.value,
+          body: bodyInput.value,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function clearDraft() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    restoreDraft();
+    [nameInput, emailInput, bodyInput].forEach((el) => {
+      el.addEventListener("input", saveDraft);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      if (!nameInput.value && !emailInput.value && !bodyInput.value) return;
+      if (confirm("入力中の内容をすべて消去しますか？")) {
+        form.reset();
+        clearDraft();
+        statusEl.className = "contact-status";
+        statusEl.textContent = "";
+      }
+    });
+
+    // 3. バリデーション＆Googleフォームへ送信
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      // ボット（ハニーポット入力）対策
+      if (hpInput.value) return;
+
+      const nameVal = nameInput.value.trim();
+      const emailVal = emailInput.value.trim();
+      const bodyVal = bodyInput.value.trim();
+
+      if (!nameVal) {
+        showStatus("error", "お名前を入力してください．");
+        nameInput.focus();
+        return;
+      }
+      if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+        showStatus("error", "有効なメールアドレスを入力してください．");
+        emailInput.focus();
+        return;
+      }
+      if (!bodyVal) {
+        showStatus("error", "要件（詳細）を入力してください．");
+        bodyInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      showStatus("sending", "送信しています...");
+
+      try {
+        const params = new URLSearchParams();
+        params.append("entry.1422848449", nameVal);
+        params.append("entry.1133986398", emailVal);
+        params.append("entry.856908103", bodyVal);
+
+        await fetch(GOOGLE_FORM_ACTION, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+          },
+          body: params.toString(),
+        });
+
+        form.reset();
+        clearDraft();
+        showStatus(
+          "success",
+          "送信が完了しました．ご入力いただいたメールアドレス宛に確認メールをお送りしましたのでご確認ください．"
+        );
+      } catch (err) {
+        showStatus(
+          "error",
+          "送信中に通信エラーが発生しました．入力内容は保存されていますので，通信環境をご確認のうえ再度お試しください．"
+        );
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  })();
+  </script>
 </body>
 </html>
