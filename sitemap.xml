@@ -270,4 +270,10 @@
     <changefreq>daily</changefreq>
     <priority>0.8000</priority>
   </url>
+  <url>
+    <loc>https://hobbuy-blog.github.io/hobbuying/cl-player/index.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8000</priority>
+  </url>
 </urlset>
