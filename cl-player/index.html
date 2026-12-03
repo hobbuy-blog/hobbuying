@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web完結音楽プレーヤ「CL Player」を作った話 | Hobbuy Blog</title>
+  <meta name="description" content="Webブラウザで完結する音楽プレーヤ「CL Player」を作ってみました．10バンドのパラメトリック・イコライザを搭載する，シンプルながら多機能なプレーヤです．">
+  <meta name="keywords" content="音楽, プレーヤー, プレーヤ, 個人開発, Webサイト制作, HTML">
+  <meta name="author" content="Hobbuy-Blog, bockring">
+
+  <!-- ファビコン & ホーム画面アイコン（全OS対応） -->
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/img/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="../assets/img/icon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/img/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="../assets/img/apple-touch-icon-167.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="../assets/img/apple-touch-icon-152.png">
+  <link rel="apple-touch-icon" sizes="120x120" href="../assets/img/apple-touch-icon-120.png">
+
+  <!-- OGP設定（SNSシェア時のカード表示） -->
+  <meta property="og:site_name" content="Hobbuy Blog | 趣味と購入のブログ">
+  <meta property="og:title" content="Web完結音楽プレーヤ「CL Player」を作った話 | Hobbuy Blog">
+  <meta property="og:description" content="Webブラウザで完結する音楽プレーヤ「CL Player」を作ってみました．10バンドのパラメトリック・イコライザを搭載する，シンプルながら多機能なプレーヤです．">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://hobbuy-blog.github.io/hobbuying/cl-player/">
+  <meta property="og:image" content="https://hobbuy-blog.github.io/hobbuying/assets/img/ogp-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@bockringElec">
+
+  <!-- 共通CSS & 共通レイアウトJS -->
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script src="../assets/js/common.js" defer></script>
+</head>
+
+<body>
+  <main id="top">
+    <article class="post-article">
+      <header class="post-header">
+        <h1 class="post-title">Web完結音楽プレーヤ「CL Player」を作った話<span class="post-date"> - 2026.12.03</span></h1>
+      </header>
+
+      <!-- 必要に応じて目次（不要な短い記事は削除OK） -->
+      <nav class="post-toc" aria-label="目次">
+        <p class="toc-title">目次</p>
+        <ul>
+          <li><a href="#sec1">どんなものか</a></li>
+          <li><a href="#sec2">仕様</a></li>
+          <li><a href="#sec3">おすすめできる方</a></li>
+        </ul>
+      </nav>
+
+      <!-- 記事本文 -->
+      <div class="post-body">
+        <p>
+          Webブラウザ上で完結する音楽プレーヤを作ってみたので宣伝も兼ねつつ紹介します．
+        </p>
+
+        <h2 id="sec1">どんなものか</h2>
+        <p>
+          単純な再生UIと，高度な音質調節機能を併せ持つ超軽量の音楽プレーヤです．<br>
+          ページ本体は40 KB程度と非常に軽量なものに仕上げました．<br>
+          <a href="https://cl-player.github.io/" target="_blank" rel="noopener noreferrer"><strong>CL Playerを新しいタブで開く</strong></a>
+        </p>
+
+        <h2 id="sec2">仕様</h2>
+        <p>
+          ローカルフォルダの音源を読み込んで再生するプレーヤです．<br>
+          本記事の投稿時点ではiOS 27 / iPadOS 27 / Android 16 / Android 17 / Windows 11での正常動作を確認しています．<br>
+          古いバージョンのブラウザでは動作しない可能性が高いです．(Android 4.0.4上のChrome 42ではエラーを生じました)<br><br>
+          
+          スマートフォン・タブレット端末との相性が良いUIを採用し，プレイリストの一覧表示をする再生UIと，<strong>フル機能の</strong>10バンドPEQ(パラメトリック・イコライザ)を搭載します．<br>
+          PEQの設定範囲は20 Hz 〜 15 kHzです．<br>
+          再生可能なファイル拡張子は使用しているOSやブラウザに依存します．<br>
+          拡張子が対応さえしていれば動画から音声データを抽出して音声のみを再生することも可能です．<br><br>
+            
+          ServiceWorkerに対応しているので1度ページを開けばソースがキャッシュされます．<br>
+          またPWAにも対応しているのでインストールすることも可能です．<br><br>
+            
+          Apple製デバイスではファイル周りの挙動がAndroid / Windowsと異なるため都度フォルダを追加する必要があります．<br>
+          AndroidデバイスではファイルIOの使用上，初回読み込み時のインデックス作成に長い時間を要します．
+        </p>
+
+        <h2 id="sec3">おすすめできる方</h2>
+        <ul>
+          <li>ローカル音源をメインで再生する方</li>
+          <li>軽量なプレーヤを求めている方</li>
+          <li>シンプルなUIを求めている方</li>
+          <li>高度なイコライザで細かく音質を調節したい方</li>
+        </ul>
+        <p>
+          以上のような方によく合うと思います．<br>
+          オーディオ界隈人の方が刺さると思います．
+        </p>
+      </div>
+
+      <div class="post-back">
+        <a href="../index.html">←メインページに戻る</a>
+      </div>
+    </article>
+  </main>
+</body>
+</html>
